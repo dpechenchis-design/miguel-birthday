@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:title" content="Happy Birthday Miguel!">
+<meta property="og:description" content="You've got a birthday surprise waiting. Tap to open.">
+<meta name="theme-color" content="#D4A853">
+<title>Happy Birthday Miguel!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4A853;
+    --gold-light: #F0D78C;
+    --gold-dark: #A07B2E;
+    --black: #0A0A0A;
+    --charcoal: #1A1A1A;
+    --smoke: #2A2A2A;
+    --cream: #F5F0E8;
+    --white: #FAFAFA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ─── STARS BACKGROUND ─── */
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite alternate;
+    opacity: 0;
+  }
+  @keyframes twinkle { from { opacity: 0.1; transform: scale(0.8); } to { opacity: var(--peak); transform: scale(1.2); } }
+
+  /* ─── CONFETTI ─── */
+  .confetti-container { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; display: none; }
+  .confetti-container.active { display: block; }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: var(--w, 10px); height: var(--h, 14px);
+    background: var(--c);
+    animation: confetti-fall var(--fall, 3.5s) ease-in forwards, confetti-sway var(--sway, 2s) ease-in-out infinite alternate;
+    opacity: 0.9;
+    border-radius: 2px;
+  }
+  @keyframes confetti-fall { 0% { top: -20px; opacity: 1; } 100% { top: 110vh; opacity: 0; } }
+  @keyframes confetti-sway { 0% { transform: translateX(-30px) rotate(0deg); } 100% { transform: translateX(30px) rotate(var(--rot, 360deg)); } }
+
+  /* ─── INVITATION SCREEN ─── */
+  .envelope-screen {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, #1c1610 0%, var(--black) 70%);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .envelope-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.08); }
+
+  .invite {
+    position: relative; cursor: pointer;
+    width: min(380px, 85vw); aspect-ratio: 5/7;
+    perspective: 1200px;
+    transition: transform 0.4s ease;
+  }
+  .invite:hover { transform: translateY(-5px); }
+  .invite.open { pointer-events: none; }
+
+  /* The sealed front cover */
+  .invite-cover {
+    position: absolute; inset: 0;
+    background: linear-gradient(165deg, #1c1814 0%, #141210 60%, #0e0c0a 100%);
+    border: 1.5px solid rgba(212,168,83,0.35);
+    border-radius: 8px;
+    z-index: 3;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0;
+    box-shadow:
+      0 30px 80px rgba(0,0,0,0.6),
+      0 0 1px rgba(212,168,83,0.3),
+      inset 0 1px 0 rgba(212,168,83,0.08);
+    transform-origin: top center;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease 0.8s;
+    overflow: hidden;
+  }
+  .invite.open .invite-cover {
+    transform: rotateX(-105deg);
+    opacity: 0;
+  }
+
+  /* Gold foil border inset effect */
+  .invite-cover::before {
+    content: ''; position: absolute; inset: 12px;
+    border: 1px solid rgba(212,168,83,0.12);
+    border-radius: 4px; pointer-events: none;
+  }
+  /* Corner ornaments */
+  .invite-cover::after {
+    content: '✦                          ✦'; 
+    position: absolute; top: 20px; left: 0; right: 0;
+    text-align: center; font-size: 10px; color: rgba(212,168,83,0.25);
+    letter-spacing: 0;
+    pointer-events: none;
+  }
+
+  .invite-top-ornament {
+    font-size: 11px; color: rgba(212,168,83,0.3);
+    letter-spacing: 8px; margin-bottom: 28px;
+  }
+  .invite-icon {
+    font-size: 40px; margin-bottom: 24px;
+    filter: drop-shadow(0 0 20px rgba(212,168,83,0.15));
+  }
+  .invite-to {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; letter-spacing: 5px; text-transform: uppercase;
+    color: rgba(212,168,83,0.5); margin-bottom: 8px;
+  }
+  .invite-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 8vw, 52px); font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--gold-dark) 80%, var(--gold-light) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s ease-in-out infinite;
+    margin-bottom: 24px;
+  }
+  .invite-divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-bottom: 24px;
+  }
+  .invite-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-style: italic; color: rgba(245,240,232,0.4);
+    letter-spacing: 1px;
+  }
+
+  /* Wax seal */
+  .invite-seal {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #cf4e44, #8B1A12 70%);
+    box-shadow: 0 6px 20px rgba(139,26,18,0.5), inset 0 -3px 8px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,200,180,0.15);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 4;
+    transition: opacity 0.4s, transform 0.5s;
+  }
+  .invite-seal-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900; color: rgba(255,220,200,0.55);
+    transform: translateY(-1px);
+  }
+  .invite.open .invite-seal { opacity: 0; transform: translateX(-50%) scale(0.4) rotate(-20deg); }
+
+  /* Revealed inner card */
+  .invite-inner {
+    position: absolute; inset: 0;
+    background: linear-gradient(170deg, var(--cream) 0%, #EDE5D8 100%);
+    border-radius: 8px; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 28px;
+    box-shadow: inset 0 0 40px rgba(160,123,46,0.08);
+    opacity: 0;
+    transition: opacity 0.6s ease 0.5s;
+  }
+  .invite.open .invite-inner { opacity: 1; }
+
+  .invite-inner-icon { font-size: 48px; margin-bottom: 16px; }
+  .invite-inner-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 40px); font-weight: 900;
+    color: var(--charcoal); text-align: center; line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .invite-inner-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 7vw, 48px); font-weight: 900;
+    color: var(--gold-dark); margin-bottom: 16px;
+  }
+  .invite-inner-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: rgba(26,26,26,0.45);
+    font-style: italic;
+  }
+
+  /* Bottom corners */
+  .invite-bottom-ornament {
+    position: absolute; bottom: 20px; left: 0; right: 0;
+    text-align: center; font-size: 10px; color: rgba(212,168,83,0.25);
+    pointer-events: none;
+  }
+
+  .envelope-label {
+    margin-top: 36px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); opacity: 0;
+    animation: pulse-soft 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse-soft { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+
+  .wax-seal {
+    position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%);
+    width: 52px; height: 52px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #c9463d, #8B1A12);
+    box-shadow: 0 4px 15px rgba(139,26,18,0.5), inset 0 -2px 6px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,200,180,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 900; color: rgba(255,220,200,0.6);
+    z-index: 3;
+    transition: opacity 0.5s;
+  }
+  .envelope-wrapper.open .wax-seal { opacity: 0; }
+
+  /* ─── SLIDES CONTAINER ─── */
+  .slides-container {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .slides-container.active { display: block; opacity: 1; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    transform: translateY(30px);
+    text-align: center;
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+  /* ─── SLIDE 1: THE BIG WISH ─── */
+  .s1-pre {
+    font-size: clamp(13px, 2vw, 16px); letter-spacing: 6px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .s1-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 10vw, 100px); font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark), var(--gold-light));
+    background-size: 300% 300%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s ease-in-out infinite, fadeUp 1s 0.4s forwards;
+    opacity: 0;
+  }
+  @keyframes shimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .s1-subtitle {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(20px, 4vw, 36px); font-weight: 400;
+    color: var(--cream); margin-top: 12px; opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .s1-line {
+    width: 80px; height: 1px; background: var(--gold); margin: 28px 0; opacity: 0;
+    animation: fadeUp 0.6s 0.9s forwards;
+  }
+  .s1-tagline {
+    font-size: clamp(14px, 2vw, 18px); color: rgba(245,240,232,0.6); max-width: 400px; opacity: 0;
+    animation: fadeUp 0.8s 1.1s forwards; line-height: 1.7;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── SLIDE 2: THE CODE LEGEND ─── */
+  .s2-terminal {
+    background: var(--charcoal); border: 1px solid #333; border-radius: 10px;
+    width: min(560px, 90vw); overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .s2-topbar {
+    background: #222; padding: 10px 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .s2-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .s2-dot:nth-child(1) { background: #ff5f56; }
+  .s2-dot:nth-child(2) { background: #ffbd2e; }
+  .s2-dot:nth-child(3) { background: #27c93f; }
+  .s2-topbar-title {
+    flex: 1; text-align: center; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: #888;
+  }
+  .s2-body {
+    padding: 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    line-height: 2; color: #ccc; text-align: left;
+  }
+  .s2-body .cmd { color: var(--gold); }
+  .s2-body .comment { color: #666; }
+  .s2-body .string { color: #98c379; }
+  .s2-body .keyword { color: #c678dd; }
+  .s2-body .func { color: #61afef; }
+
+  .s2-line {
+    opacity: 0;
+    animation: typeIn 0.5s forwards;
+  }
+  @keyframes typeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+  .s2-caption {
+    margin-top: 32px; font-size: 20px; color: var(--gold-light);
+    font-family: 'Playfair Display', serif; font-style: italic;
+    opacity: 0; animation: fadeUp 0.8s 2.5s forwards;
+  }
+
+  /* ─── SLIDE 3: THE STATS ─── */
+  .s3-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    max-width: 480px; width: 90vw;
+  }
+  .s3-card {
+    background: linear-gradient(145deg, var(--charcoal), #111);
+    border: 1px solid rgba(212,168,83,0.15);
+    border-radius: 12px; padding: 28px 20px;
+    opacity: 0; animation: fadeUp 0.6s forwards;
+    position: relative; overflow: hidden;
+  }
+  .s3-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .s3-card-icon { font-size: 28px; margin-bottom: 10px; }
+  .s3-card-number {
+    font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900;
+    color: var(--gold-light);
+  }
+  .s3-card-label {
+    font-size: 13px; color: rgba(245,240,232,0.5); margin-top: 4px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .s3-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 5vw, 36px); font-weight: 700;
+    margin-bottom: 28px; opacity: 0;
+    animation: fadeUp 0.6s 0.1s forwards;
+  }
+  .s3-heading span { color: var(--gold); }
+
+  /* ─── SLIDE 4: THE MERCEDES ─── */
+  .s4-car {
+    font-size: 100px; margin-bottom: 20px;
+    animation: driveIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 0;
+  }
+  @keyframes driveIn {
+    0% { opacity: 0; transform: translateX(-200px) scale(0.7); }
+    60% { opacity: 1; transform: translateX(20px) scale(1.05); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  .s4-quote {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(22px, 4.5vw, 38px); font-weight: 400;
+    max-width: 560px; line-height: 1.5;
+    color: var(--cream); opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .s4-quote em { color: var(--gold-light); font-style: italic; }
+  .s4-author {
+    margin-top: 20px; font-size: 14px;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); opacity: 0;
+    animation: fadeUp 0.6s 1.4s forwards;
+  }
+  .s4-road {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+    opacity: 0; animation: fadeUp 0.6s 0.5s forwards;
+  }
+
+  /* ─── SLIDE 5: FINAL WISH ─── */
+  .s5-cake { font-size: 80px; margin-bottom: 24px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .s5-msg {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 30px); font-weight: 400;
+    line-height: 1.7; max-width: 520px; color: var(--cream); opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .s5-msg strong { color: var(--gold-light); font-weight: 700; }
+  .s5-sign {
+    margin-top: 32px; font-size: 15px; color: var(--gold);
+    letter-spacing: 2px; opacity: 0;
+    animation: fadeUp 0.6s 1s forwards;
+  }
+  .s5-sparkles {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .sparkle {
+    position: absolute; font-size: var(--sz, 18px);
+    animation: sparkleFloat var(--dur, 4s) ease-in-out infinite;
+    opacity: 0.5;
+  }
+  @keyframes sparkleFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+    50% { transform: translateY(-40px) rotate(180deg); opacity: 0.8; }
+  }
+
+  /* ─── SLIDE 6: THE POEM ─── */
+  .s6-scroll {
+    position: relative;
+    background: linear-gradient(145deg, rgba(42,34,24,0.8), rgba(26,21,16,0.9));
+    border: 1px solid rgba(212,168,83,0.2);
+    border-radius: 14px; padding: 40px 36px;
+    max-width: 520px; width: 90vw;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 60px rgba(212,168,83,0.04);
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+    overflow: hidden;
+  }
+  .s6-scroll::before, .s6-scroll::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 40px;
+    pointer-events: none; z-index: 2;
+  }
+  .s6-scroll::before {
+    top: 0; background: linear-gradient(180deg, rgba(26,21,16,0.9), transparent);
+    border-radius: 14px 14px 0 0;
+  }
+  .s6-scroll::after {
+    bottom: 0; background: linear-gradient(0deg, rgba(26,21,16,0.9), transparent);
+    border-radius: 0 0 14px 14px;
+  }
+  .s6-ornament {
+    text-align: center; font-size: 24px; color: var(--gold);
+    margin-bottom: 20px; letter-spacing: 12px; opacity: 0;
+    animation: fadeUp 0.6s 0.5s forwards;
+  }
+  .s6-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3.5vw, 24px); font-weight: 700;
+    text-align: center; color: var(--gold-light);
+    margin-bottom: 24px; opacity: 0;
+    animation: fadeUp 0.6s 0.6s forwards;
+  }
+  .s6-poem {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 2.5vw, 19px); font-style: italic;
+    line-height: 2; text-align: center;
+    color: var(--cream);
+  }
+  .s6-stanza {
+    margin-bottom: 20px; opacity: 0;
+    animation: fadeUp 0.7s forwards;
+  }
+  .s6-stanza .gold { color: var(--gold-light); font-weight: 600; font-style: normal; }
+  .s6-final {
+    margin-top: 28px; text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 30px); font-weight: 900;
+    color: var(--gold); opacity: 0;
+    animation: fadeUp 0.8s 3.5s forwards;
+  }
+  .s6-hearts {
+    margin-top: 12px; font-size: 14px; color: rgba(212,168,83,0.5);
+    letter-spacing: 6px; opacity: 0;
+    animation: fadeUp 0.6s 4s forwards;
+  }
+
+  /* ─── NAVIGATION ─── */
+  .nav {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    z-index: 200; display: none; align-items: center; gap: 20px;
+  }
+  .nav.active { display: flex; }
+  .nav-btn {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(212,168,83,0.1); border: 1px solid rgba(212,168,83,0.3);
+    color: var(--gold); font-size: 20px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .nav-btn:hover { background: rgba(212,168,83,0.2); border-color: var(--gold); transform: scale(1.1); }
+  .nav-btn:disabled { opacity: 0.2; cursor: default; transform: none; }
+  .nav-dots { display: flex; gap: 8px; }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(212,168,83,0.2); border: 1px solid rgba(212,168,83,0.3);
+    transition: all 0.4s; cursor: pointer;
+  }
+  .nav-dot.active { background: var(--gold); width: 24px; border-radius: 4px; }
+
+  /* ─── MUSIC TOGGLE ─── */
+  .music-btn {
+    position: fixed; top: 20px; right: 20px; z-index: 300;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(26,26,26,0.8); border: 1px solid rgba(212,168,83,0.2);
+    color: var(--gold); font-size: 18px; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+  .music-btn.active { display: flex; }
+
+  @media (max-width: 500px) {
+    .s3-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .s3-card { padding: 18px 14px; }
+    .s3-card-number { font-size: 24px; }
+    .invite { width: 85vw; }
+    .invite-seal { width: 48px; height: 48px; bottom: 26px; }
+    .invite-seal-letter { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Invitation Screen -->
+<div class="envelope-screen" id="envelopeScreen">
+  <div class="invite" id="envelope" onclick="openEnvelope()">
+    <!-- Inner card (revealed on open) -->
+    <div class="invite-inner">
+      <div class="invite-inner-icon">&#127881;</div>
+      <div class="invite-inner-title">Happy Birthday</div>
+      <div class="invite-inner-name">Miguel</div>
+      <div class="invite-inner-sub">you've got a surprise waiting inside...</div>
+    </div>
+    <!-- Cover (hides inner, flips open) -->
+    <div class="invite-cover">
+      <div class="invite-top-ornament">&#10022; &#10022; &#10022;</div>
+      <div class="invite-icon">&#9993;</div>
+      <div class="invite-to">a message for</div>
+      <div class="invite-name">Miguel</div>
+      <div class="invite-divider"></div>
+      <div class="invite-subtitle">something special awaits</div>
+      <div class="invite-bottom-ornament">&#10022; &#10022; &#10022;</div>
+    </div>
+    <!-- Wax seal -->
+    <div class="invite-seal">
+      <div class="invite-seal-letter">M</div>
+    </div>
+  </div>
+  <div class="envelope-label">tap to open</div>
+</div>
+
+<!-- Slides -->
+<div class="slides-container" id="slidesContainer">
+
+  <!-- Slide 1: The Big Wish -->
+  <div class="slide" id="slide-0">
+    <div class="s1-pre">&#127881; Today we celebrate &#127881;</div>
+    <div class="s1-title">Happy<br>Birthday</div>
+    <div class="s1-subtitle">to the one and only Miguel</div>
+    <div class="s1-line"></div>
+    <div class="s1-tagline">A day to honor the hustle, the code, the vision, and the man behind it all.</div>
+  </div>
+
+  <!-- Slide 2: The Code Legend -->
+  <div class="slide" id="slide-1">
+    <div class="s2-terminal">
+      <div class="s2-topbar">
+        <div class="s2-dot"></div><div class="s2-dot"></div><div class="s2-dot"></div>
+        <div class="s2-topbar-title">birthday_wishes.py</div>
+      </div>
+      <div class="s2-body" id="terminalBody">
+        <div class="s2-line" style="animation-delay:0.3s"><span class="comment"># A day in the life of Miguel</span></div>
+        <div class="s2-line" style="animation-delay:0.6s"><span class="keyword">import</span> <span class="func">claude_code</span></div>
+        <div class="s2-line" style="animation-delay:0.9s"><span class="keyword">from</span> <span class="func">passion</span> <span class="keyword">import</span> <span class="string">unstoppable_drive</span></div>
+        <div class="s2-line" style="animation-delay:1.2s">&nbsp;</div>
+        <div class="s2-line" style="animation-delay:1.5s"><span class="func">mission</span> = <span class="string">"help millions"</span></div>
+        <div class="s2-line" style="animation-delay:1.8s"><span class="func">status</span> = <span class="string">"always shipping"</span> <span class="comment"># no days off</span></div>
+        <div class="s2-line" style="animation-delay:2.1s">&nbsp;</div>
+        <div class="s2-line" style="animation-delay:2.4s"><span class="keyword">while</span> <span class="func">True</span>:</div>
+        <div class="s2-line" style="animation-delay:2.7s">&nbsp;&nbsp;<span class="func">build</span>(<span class="string">"something amazing"</span>)</div>
+        <div class="s2-line" style="animation-delay:3.0s">&nbsp;&nbsp;<span class="func">impact</span> += <span class="string">1_000_000</span> <span class="comment"># 🚀</span></div>
+      </div>
+    </div>
+    <div class="s2-caption">"Miguel doesn't just code — he creates futures."</div>
+  </div>
+
+  <!-- Slide 3: The Stats -->
+  <div class="slide" id="slide-2">
+    <div class="s3-heading">Miguel's Numbers Don't <span>Lie</span></div>
+    <div class="s3-grid">
+      <div class="s3-card" style="animation-delay:0.3s">
+        <div class="s3-card-icon">&#128187;</div>
+        <div class="s3-card-number">∞</div>
+        <div class="s3-card-label">Lines of Code</div>
+      </div>
+      <div class="s3-card" style="animation-delay:0.5s">
+        <div class="s3-card-icon">&#127758;</div>
+        <div class="s3-card-number">M+</div>
+        <div class="s3-card-label">Lives Impacted</div>
+      </div>
+      <div class="s3-card" style="animation-delay:0.7s">
+        <div class="s3-card-icon">&#9749;</div>
+        <div class="s3-card-number">???</div>
+        <div class="s3-card-label">Coffees This Year</div>
+      </div>
+      <div class="s3-card" style="animation-delay:0.9s">
+        <div class="s3-card-icon">&#128171;</div>
+        <div class="s3-card-number">24/7</div>
+        <div class="s3-card-label">Grind Mode</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: The Mercedes Moment -->
+  <div class="slide" id="slide-3">
+    <div class="s4-car">&#128663;</div>
+    <div class="s4-quote">
+      "Work hard in silence. Let the <em>Mercedes</em> make the noise."
+    </div>
+    <div class="s4-author">— Miguel, probably</div>
+    <div class="s4-road"></div>
+  </div>
+
+  <!-- Slide 5: Final Wish -->
+  <div class="slide" id="slide-4">
+    <div class="s5-sparkles" id="sparkles"></div>
+    <div class="s5-cake">&#127874;</div>
+    <div class="s5-msg">
+      May this new year bring you <strong>bigger dreams</strong>,
+      <strong>cleaner code</strong>, bolder ideas,
+      and everything your relentless heart desires.<br><br>
+      You inspire everyone around you, Miguel. Never stop.
+    </div>
+    <div class="s5-sign">&#10024; Keep scrolling for a little something &#10024;</div>
+  </div>
+
+  <!-- Slide 6: The Poem -->
+  <div class="slide" id="slide-5">
+    <div class="s6-scroll">
+      <div class="s6-ornament">&#10022; &#10022; &#10022;</div>
+      <div class="s6-title">An Ode to Miguel</div>
+      <div class="s6-poem">
+        <div class="s6-stanza" style="animation-delay:0.8s">
+          Before the world has rubbed its eyes,<br>
+          Miguel's already chasing skies —<br>
+          a terminal open, coffee poured,<br>
+          <span class="gold">Claude Code humming</span>, ideas explored.
+        </div>
+        <div class="s6-stanza" style="animation-delay:1.4s">
+          He builds what others only dream,<br>
+          ships features like a sunlit stream —<br>
+          no task too heavy, hour too late,<br>
+          <span class="gold">a million lives</span> he helps create.
+        </div>
+        <div class="s6-stanza" style="animation-delay:2.0s">
+          Creative fire, relentless drive,<br>
+          the kind of soul that makes things thrive —<br>
+          then parks the <span class="gold">Benz</span> beneath the stars<br>
+          and dreams of building life on Mars.
+        </div>
+        <div class="s6-stanza" style="animation-delay:2.6s">
+          So here's to you — the late-night grinder,<br>
+          the problem-solver, path-finder —<br>
+          today the code can wait a while…<br>
+          <span class="gold">Happy Birthday, Miguel.</span> Now smile.
+        </div>
+      </div>
+    </div>
+    <div class="s6-final">&#127881; Feliz Cumpleaños, King &#127881;</div>
+    <div class="s6-hearts">&#9829; &#9829; &#9829;</div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav" id="nav">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">&#8592;</button>
+  <div class="nav-dots" id="navDots"></div>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+</div>
+
+<script>
+  // ─── STARS ───
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+    s.style.setProperty('--peak', (0.3 + Math.random() * 0.7));
+    s.style.animationDelay = Math.random() * 4 + 's';
+    s.style.width = s.style.height = (1 + Math.random() * 2) + 'px';
+    starsEl.appendChild(s);
+  }
+
+  // ─── SPARKLES FOR SLIDE 5 ───
+  const sparklesEl = document.getElementById('sparkles');
+  const sparkleChars = ['✦', '✧', '⭐', '✨', '⭑', '★'];
+  for (let i = 0; i < 20; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    sp.textContent = sparkleChars[Math.floor(Math.random() * sparkleChars.length)];
+    sp.style.left = Math.random() * 100 + '%';
+    sp.style.top = Math.random() * 100 + '%';
+    sp.style.setProperty('--sz', (12 + Math.random() * 20) + 'px');
+    sp.style.setProperty('--dur', (3 + Math.random() * 5) + 's');
+    sp.style.animationDelay = Math.random() * 4 + 's';
+    sp.style.color = Math.random() > 0.5 ? '#D4A853' : '#F0D78C';
+    sparklesEl.appendChild(sp);
+  }
+
+  // ─── CONFETTI ───
+  function launchConfetti() {
+    const container = document.getElementById('confetti');
+    container.classList.add('active');
+    const colors = ['#D4A853', '#F0D78C', '#c678dd', '#61afef', '#98c379', '#ff5f56', '#ffbd2e', '#FAFAFA'];
+    for (let i = 0; i < 100; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.setProperty('--c', colors[Math.floor(Math.random() * colors.length)]);
+      piece.style.setProperty('--w', (6 + Math.random() * 10) + 'px');
+      piece.style.setProperty('--h', (8 + Math.random() * 14) + 'px');
+      piece.style.setProperty('--fall', (2.5 + Math.random() * 3) + 's');
+      piece.style.setProperty('--sway', (1 + Math.random() * 2) + 's');
+      piece.style.setProperty('--rot', (180 + Math.random() * 360) + 'deg');
+      piece.style.animationDelay = Math.random() * 1.5 + 's';
+      container.appendChild(piece);
+    }
+    setTimeout(() => { container.classList.remove('active'); container.innerHTML = ''; }, 6000);
+  }
+
+  // ─── INVITATION CARD ───
+  let isOpened = false;
+  function openEnvelope() {
+    if (isOpened) return;
+    isOpened = true;
+    const env = document.getElementById('envelope');
+    env.classList.add('open');
+    launchConfetti();
+
+    setTimeout(() => {
+      document.getElementById('envelopeScreen').classList.add('hidden');
+      const sc = document.getElementById('slidesContainer');
+      sc.classList.add('active');
+      document.getElementById('nav').classList.add('active');
+      showSlide(0);
+    }, 2200);
+  }
+
+  // ─── SLIDES ───
+  const totalSlides = 6;
+  let current = 0;
+
+  // Build dots
+  const dotsContainer = document.getElementById('navDots');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      s.classList.toggle('active', i === n);
+    });
+    document.querySelectorAll('.nav-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === n);
+    });
+    document.getElementById('prevBtn').disabled = n === 0;
+    document.getElementById('nextBtn').disabled = n === totalSlides - 1;
+
+    // Confetti on last slide
+    if (n === totalSlides - 1) launchConfetti();
+  }
+
+  function changeSlide(dir) {
+    const next = current + dir;
+    if (next < 0 || next >= totalSlides) return;
+    current = next;
+    showSlide(current);
+  }
+
+  function goToSlide(n) {
+    current = n;
+    showSlide(current);
+  }
+
+  // Keyboard nav
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+    if (e.key === 'ArrowLeft') changeSlide(-1);
+    if (e.key === 'Enter' && !isOpened) openEnvelope();
+  });
+
+  // Swipe support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>
